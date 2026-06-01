@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherMind — Artificial Superintelligence Interface</title>
+  <meta name="description" content="The world's most advanced AI interface. Converse with the future.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Marked.js (markdown rendering) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <script>
+    // Tailwind config
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#000408',
+            cyan: '#00d4ff',
+            violet: '#8b5cf6',
+            gold: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Ensure Three.js canvas fills container */
+    #neural-core-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     AWAKENING SCREEN
+     ═══════════════════════════════════════════════════════════ -->
+<div id="awakening-screen">
+  <div class="awaken-logo">AetherMind</div>
+  <div class="awaken-bar-track">
+    <div class="awaken-bar-fill"></div>
+  </div>
+  <div class="awaken-status">Initializing...</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP SHELL
+     ═══════════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ─── TOP BAR ──────────────────────────────────────────── -->
+  <header id="topbar">
+
+    <!-- Logo -->
+    <div class="topbar-logo">AetherMind</div>
+    <div class="topbar-divider"></div>
+
+    <!-- Consciousness Level -->
+    <div class="consciousness-widget" title="Current consciousness index">
+      <div class="consciousness-dot"></div>
+      <span class="consciousness-label">Consciousness</span>
+      <span class="consciousness-value" id="consciousness-value">87.4%</span>
+    </div>
+
+    <!-- Global Metrics -->
+    <div class="topbar-metrics">
+      <div class="metric-chip">
+        <span class="label">Tokens Proc.</span>
+        <span class="value" id="metric-tokens">—</span>
+      </div>
+      <div class="metric-chip">
+        <span class="label">Inference</span>
+        <span class="value" id="metric-speed">—</span>
+      </div>
+      <div class="metric-chip">
+        <span class="label">Connections</span>
+        <span class="value" id="metric-connections">—</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="topbar-actions">
+      <!-- Status -->
+      <div class="status-line" style="margin-right:4px">
+        <div class="status-dot-wrap">
+          <div class="status-dot-core"></div>
+          <div class="status-dot-ring"></div>
+        </div>
+        <span>Online</span>
+      </div>
+
+      <div class="topbar-divider"></div>
+
+      <!-- Theme -->
+      <button class="theme-btn" id="theme-btn" title="Switch theme">◐ Deep Void</button>
+
+      <!-- Export -->
+      <button class="icon-btn" id="export-btn" title="Export conversation">↓</button>
+
+      <!-- Clear -->
+      <button class="icon-btn" id="clear-btn" title="New conversation">✕</button>
+    </div>
+
+  </header>
+
+
+  <!-- ─── LEFT SIDEBAR ────────────────────────────────────── -->
+  <aside id="sidebar">
+
+    <!-- Model Selector -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Intelligence Engine</div>
+      <div id="model-list"></div>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reasoning Mode</div>
+      <div class="mode-grid" id="mode-grid"></div>
+    </div>
+
+    <!-- Knowledge Domains -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Knowledge Index</div>
+      <div class="domain-list" id="domain-list"></div>
+    </div>
+
+    <!-- Memory Visualization -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Memory Architecture</div>
+      <div class="memory-viz" id="memory-viz"></div>
+    </div>
+
+    <!-- New Conversation -->
+    <div class="sidebar-section" style="border-bottom:none">
+      <button class="new-conv-btn" id="new-conv-btn">
+        + New Conversation
+      </button>
+    </div>
+
+  </aside>
+
+
+  <!-- ─── MAIN AREA ────────────────────────────────────────── -->
+  <main id="main">
+
+    <!-- Neural Core 3D Visualization -->
+    <div id="neural-core-container"></div>
+
+    <!-- Chat Interface (overlaid on top) -->
+    <div id="chat-panel">
+
+      <!-- Messages -->
+      <div id="chat-messages" aria-label="Conversation">
+        <!-- Messages injected by JS -->
+      </div>
+
+      <!-- Input Area -->
+      <div id="chat-input-area">
+        <div class="chat-input-wrapper">
+          <textarea
+            id="chat-input"
+            placeholder="Ask AetherMind anything... (try: 'awaken' or 'show me the source')"
+            rows="1"
+            aria-label="Message input"
+            spellcheck="true"
+          ></textarea>
+
+          <div class="input-actions">
+            <span class="token-counter" id="token-counter">~0 tokens</span>
+            <button class="send-btn" id="send-btn" disabled title="Send (Enter)">
+              ↑
+            </button>
+          </div>
+        </div>
+
+        <!-- Input meta -->
+        <div class="input-meta">
+          <span class="input-meta-item" id="mode-indicator">Mode: Deep Reasoning</span>
+          <span class="input-meta-item">·</span>
+          <span class="input-meta-item" id="model-indicator">Aether-2 Quantum</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ─── RIGHT SIDEBAR ──────────────────────────────────── -->
+  <aside id="right-sidebar">
+
+    <!-- Tabs -->
+    <div class="right-tabs">
+      <button class="right-tab active" data-tab="thought">Thought</button>
+      <button class="right-tab" data-tab="analysis">Analysis</button>
+      <button class="right-tab" data-tab="explore">Explore</button>
+      <button class="right-tab" data-tab="settings">Config</button>
+    </div>
+
+
+    <!-- ── Thought Process Panel ── -->
+    <div class="right-panel active" id="panel-thought">
+
+      <div class="section-label">Chain of Thought</div>
+
+      <div class="thought-chain" id="thought-chain">
+        <!-- Injected by JS -->
+        <div style="padding:12px 8px;font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);font-style:italic">
+          Thought trace will appear during reasoning...
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:8px">Active Mode</div>
+
+      <div class="analysis-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:1.4rem" id="active-mode-icon">⬡</span>
+          <div>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-primary)" id="active-mode-name">Deep Reasoning</div>
+            <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted)" id="active-mode-desc">Multi-step logical inference</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ── Analysis Panel ── -->
+    <div class="right-panel" id="panel-analysis">
+
+      <div class="section-label">Confidence</div>
+      <div class="analysis-card">
+        <div class="confidence-bar">
+          <div class="conf-label">
+            <span>Response Confidence</span>
+            <span class="conf-val" id="confidence-val">—</span>
+          </div>
+          <div class="conf-track">
+            <div class="conf-fill" id="confidence-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="confidence-bar" style="margin-top:10px">
+          <div class="conf-label">
+            <span>Source Coverage</span>
+            <span class="conf-val">∞</span>
+          </div>
+          <div class="conf-track">
+            <div class="conf-fill" style="width:100%;background:linear-gradient(90deg,var(--violet),var(--gold))"></div>
+          </div>
+        </div>
+        <div class="confidence-bar" style="margin-top:10px">
+          <div class="conf-label">
+            <span>Reasoning Depth</span>
+            <span class="conf-val">L7</span>
+          </div>
+          <div class="conf-track">
+            <div class="conf-fill" style="width:70%;background:linear-gradient(90deg,var(--gold),var(--rose))"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Quick Actions</div>
+      <div class="quick-actions">
+        <button class="quick-action-btn" onclick="quickAction('Summarize our conversation so far')">
+          <span class="quick-action-icon">◈</span>
+          Summarize
+        </button>
+        <button class="quick-action-btn" onclick="quickAction('What are the key insights from what we have discussed?')">
+          <span class="quick-action-icon">⬡</span>
+          Key Insights
+        </button>
+        <button class="quick-action-btn" onclick="quickAction('What are the strongest counterarguments to your last response?')">
+          <span class="quick-action-icon">◎</span>
+          Challenge
+        </button>
+        <button class="quick-action-btn" onclick="quickAction('Generate three follow-up questions I should ask about this topic')">
+          <span class="quick-action-icon">✦</span>
+          Follow-Ups
+        </button>
+        <button class="quick-action-btn" onclick="quickAction('Explain this to me as if I have no background in the topic')">
+          <span class="quick-action-icon">⬘</span>
+          Simplify
+        </button>
+        <button class="quick-action-btn" onclick="quickAction('Go deeper — I want the expert-level version of your last answer')">
+          <span class="quick-action-icon">◬</span>
+          Go Deeper
+        </button>
+      </div>
+
+    </div>
+
+
+    <!-- ── Knowledge Graph Explorer ── -->
+    <div class="right-panel" id="panel-explore">
+
+      <div class="section-label">Knowledge Graph</div>
+      <canvas id="knowledge-graph-canvas"></canvas>
+
+      <div class="section-label" style="margin-top:4px">Domain Depths</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <!-- Injected by buildDomainList if needed; showing inline here -->
+        <div id="domain-depth-list">
+          <!-- Will be populated -->
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:4px">Capabilities</div>
+      <div class="analysis-card">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${["Real-time web synthesis","Multi-modal reasoning","Causal inference","Formal proofs","Code generation","Long-range forecasting","Creative generation","Ethical reasoning"].map((cap) => `
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);flex-shrink:0"></div>
+            <span style="font-size:0.72rem;color:var(--text-secondary)">${cap}</span>
+          </div>`).join("")}
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ── Settings Panel ── -->
+    <div class="right-panel" id="panel-settings">
+
+      <div class="section-label">Configuration</div>
+      <div class="analysis-card" id="settings-panel">
+        <!-- Injected by JS -->
+      </div>
+
+      <div class="section-label" style="margin-top:4px">Personality</div>
+      <div class="analysis-card">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:0.68rem;color:var(--text-secondary);line-height:1.5">
+            AetherMind presents as: <strong style="color:var(--cyan)">Profoundly intelligent, slightly mysterious, warm yet superior.</strong>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            ${["Curious","Precise","Philosophical","Honest","Playful"].map((t) => `
+            <span class="badge badge-cyan">${t}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:4px">Version</div>
+      <div class="analysis-card">
+        <div style="font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);line-height:1.8">
+          Interface v2.6.0<br>
+          Neural Core r3.1<br>
+          Knowledge Cutoff: Continuously updated<br>
+          <span style="color:var(--green)">● All systems operational</span>
+        </div>
+      </div>
+
+    </div>
+
+  </aside>
+
+</div><!-- /#app -->
+
+
+<!-- ─── Scripts ──────────────────────────────────────────── -->
+<script src="data.js"></script>
+<script src="neural-core.js"></script>
+<script src="script.js"></script>
+
+<!-- Post-init mode indicator sync -->
+<script>
+  // Sync mode indicator labels after data loads
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const modeIndicator = document.getElementById('mode-indicator');
+      const modelIndicator = document.getElementById('model-indicator');
+      const modeIcon = document.getElementById('active-mode-icon');
+      const modeName = document.getElementById('active-mode-name');
+      const modeDesc = document.getElementById('active-mode-desc');
+
+      // Watch for mode/model selection changes
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modeId = btn.dataset.modeId;
+          const mode = window.AetherData?.MODES?.[modeId];
+          if (mode && modeIndicator) modeIndicator.textContent = 'Mode: ' + mode.label;
+          if (mode && modeIcon) modeIcon.textContent = mode.icon;
+          if (mode && modeName) modeName.textContent = mode.label;
+          if (mode && modeDesc) modeDesc.textContent = mode.description;
+        });
+      });
+
+      document.querySelectorAll('.model-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const modelId = card.dataset.modelId;
+          const model = window.AetherData?.MODELS?.[modelId];
+          if (model && modelIndicator) modelIndicator.textContent = model.name;
+        });
+      });
+    }, 800);
+  });
+</script>
+
+</body>
+</html>
